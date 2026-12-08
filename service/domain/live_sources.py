@@ -16,6 +16,7 @@ def configure(db):
         scope TEXT NOT NULL, item TEXT NOT NULL, generation INTEGER NOT NULL,
         sequence INTEGER NOT NULL, at INTEGER NOT NULL, schema INTEGER NOT NULL,
         status TEXT NOT NULL, body TEXT NOT NULL, digest TEXT NOT NULL,
+        arrived INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY(scope,item,generation,sequence),
         FOREIGN KEY(scope,item,generation) REFERENCES source_binding(scope,item,generation)
     )''')
@@ -50,6 +51,7 @@ def ingest(db, data, policy):
     generation = integer(data['generation'], 'generation', 1)
     sequence = integer(data['sequence'], 'sequence', 1)
     at = integer(data['at'], 'at')
+    received = integer(data.get('received', at), 'received', at)
     schema = integer(data['schema'], 'schema', 1, 99)
     raw = data['payload']
     if not isinstance(raw, dict):
@@ -72,8 +74,8 @@ def ingest(db, data, policy):
         values, status = policy.observation(schema, raw), 'usable'
     except (ValueError, TypeError, KeyError) as exc:
         values, status = {'error': str(exc)}, 'quarantined'
-    db.execute('INSERT INTO live_frame VALUES(?,?,?,?,?,?,?,?,?)',
-               (scope, key, generation, sequence, at, schema, status, encode(values), digest))
+    db.execute('INSERT INTO live_frame VALUES(?,?,?,?,?,?,?,?,?,?)',
+               (scope, key, generation, sequence, at, schema, status, encode(values), digest, received))
     return {'recorded': status, 'sequence': sequence, 'reused': False}
 
 

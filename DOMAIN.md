@@ -8,6 +8,14 @@
 
 `stage-scoreboard-program` 接收源清单并隔离坏行。`activate-scoreboard-program` 发布候选；`bind-display-controller` 注册来源；`ingest-scoreboard-frame` 保存按时间排序的上游快照。`choose-announcement-output` 会按活跃版本和当前来源生成排序及线上回执。`record-announcement-result` 将结果写回到原曝光。导出样本保留待报告、超过窗口未报告和已标注的区别。受信采集端提交同一时间基准的秒值。`decision-preview` 可供运营核对候选输入，再决定是否进入实际流量。
 
+## 赛前版本影子评估
+
+运营为一场赛事选择当前版本和至多两个候选版本，由 `run-pre-event-shadow-evaluation` 生成该赛事唯一的影子评估记录。评估只读取截止时刻 `cutoff` 之前已经落库的决策上下文、帧与播报反馈，并对每个版本给出可播覆盖率、反馈读数率与综合排序，最终给出推荐版本。落选版本会列出其相对当前版本会让哪些赛段失去可播画面（`lost_segments`）。
+
+- 证据只按到达时间采纳：帧以采集端声明的 `received`（缺省回退到帧时间 `at`）为准，反馈以 `received` 为准。晚于截止时刻才到的帧和更正不进入本次结论，统一列在 `deferred_evidence`，留给下一条评估。
+- 若开赛前才到的更正会让某赛段在候选版本下失去可播画面，系统按 `risk_threshold_pct`（损失可播赛段占比，默认 25%）自行决定：超过阈值则 `hold_candidate` 暂缓该候选，否则 `risk_borne_by_segment` 让该赛段承担风险；运营也可显式传 `accept_risk` 接受暂缓项。当前在线版本永不暂缓，作为兜底。
+- 评估按赛事 `event` 唯一落库。同一场赛事重跑（即使改了截止时刻或版本集合）直接回读原记录并标记 `replayed`，不新增记录；新一轮评估请使用新的赛事标识。`read-pre-event-shadow-evaluation` 只读回原评估。
+
 ## 边界与退化
 
 - 旧固件无法证明声画同步，只允许人工台兜底。

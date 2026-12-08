@@ -34,6 +34,7 @@ def evaluate(db, request, active, policy):
     ranked = policy.select(active, request['input'], candidate_status, history, bucket)
     return {'edition': active['edition'], 'epoch': active['epoch'], 'bucket': bucket,
             'selected': ranked[0]['key'] if ranked else None, 'results': ranked,
+            'request_input': request['input'],
             'sources': {key: {k: v for k, v in state.items() if k != 'values'}
                         for key, state in candidate_status.items()}}
 

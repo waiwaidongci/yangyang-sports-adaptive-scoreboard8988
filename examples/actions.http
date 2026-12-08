@@ -151,3 +151,29 @@ Content-Type: application/json
   "max_lag_ms": 250,
   "cue": "last-lap"
 }
+
+###
+
+# 8. Pre-event shadow evaluation. Stage candidate editions first, then include the
+#    active edition (1) plus up to two candidates. Same "event" replays the record.
+POST {{base}}/v1/actions/run-pre-event-shadow-evaluation
+Content-Type: application/json
+
+{
+  "event": "wheelchair-gala",
+  "scope": "river-track",
+  "cutoff": 130,
+  "editions": [1, 2, 3],
+  "risk_threshold_pct": 25,
+  "accept_risk": false
+}
+
+###
+
+# 9. Read back the unique evaluation for an event.
+POST {{base}}/v1/actions/read-pre-event-shadow-evaluation
+Content-Type: application/json
+
+{
+  "event": "wheelchair-gala"
+}
